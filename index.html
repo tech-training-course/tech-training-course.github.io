@@ -257,7 +257,7 @@ const BOARD_WORDS = [
   { word: "Fader", img: "fader", def: "The slider on a channel. Push it up = louder. Pull it down = quieter." },
   { word: "Main", img: "main", def: "The big faders (marked L MAIN R) that control the volume of the whole room — every channel together." },
   { word: "Gain", img: "gain", def: "The first control a sound meets. It sets how strong the sound is when it comes into the mixer — set it before anything else." },
-  { word: "EQ", img: "eq", def: "Tone controls: bass (low sounds), mid (middle), and treble (high sounds)." },
+  { word: "EQ", img: "eq", imgs: ["eq", "eqscreen"], def: "Tone controls: bass (low sounds), mid (middle), and treble (high sounds)." },
   { word: "Pan", img: "pan", def: "The knob that moves a sound left or right between the two speakers." },
   { word: "Clipping/Peaking", img: "clip", def: "Two words for the same thing: a sound that's too loud for the system. The level hits the top — the peak — turns red, and the sound turns crunchy. The red CLIP light warns you it's happening." },
   { word: "Compressor", img: "comp", def: "A tool that automatically turns down the loudest moments, so a singer stays even — not too quiet, not too loud." },
@@ -434,7 +434,7 @@ function lessonSteps(l) {
   if (l.words) {
     const steps = [{ head: l.title, text: l.intro }];
     (l.before || []).forEach(s => steps.push(s));
-    l.words.forEach(v => steps.push({ img: v.img, head: v.word, text: v.def, tall: ["channel","di","feedback","db","fx","delay","dca","comp"].includes(v.img) }));
+    l.words.forEach(v => steps.push({ img: v.img, imgs: v.imgs, head: v.word, text: v.def, tall: ["channel","di","feedback","db","fx","delay","dca","comp"].includes(v.img) }));
     (l.after || []).forEach(s => steps.push(s));
     steps.push({ head: "Quiz time!", text: "Let's see what stuck. " + l.quiz.length + " questions — get " + Math.ceil(l.quiz.length * 0.8) + " right to pass." });
     return steps;
@@ -457,7 +457,7 @@ function renderPlayer() {
   if (P.mode === "steps") {
     const s = P.steps[P.si];
     body.innerHTML = '<div class="step-area">' +
-      (s.img ? '<img class="step-img' + (s.tall ? " tall" : "") + '" src="' + IMG[s.img] + '" alt="">' : "") +
+      (s.imgs ? s.imgs.map(k => '<img class="step-img tall" src="' + IMG[k] + '" alt="">').join("") : (s.img ? '<img class="step-img' + (s.tall ? " tall" : "") + '" src="' + IMG[s.img] + '" alt="">' : "")) +
       (s.emoji ? '<div class="step-emoji">' + s.emoji + "</div>" : "") +
       '<div class="step-word">' + s.head + '</div>' +
       '<div class="step-text">' + s.text + "</div></div>";
