@@ -246,6 +246,7 @@ const VOCAB = [
   { word: "Quarter inch", img: "quarter", def: "The plug on guitar and keyboard cables. The smaller, pointy one — a quarter of an inch wide." },
   { word: "DI box", img: "di", def: "A little box that plugs a guitar or keyboard into the sound system. The quarter-inch cable goes into the IN side, and an XLR cable comes out the other side to the mixer." },
   { word: "Ground lift", img: "gndlift", def: "A little switch on a DI box (it says GND-LIFT). If you hear a buzz or hum, flip it — it often makes the buzz go away." },
+  { word: "When to use ground lift", img: "gndlift", def: "When a guitar or keyboard buzzes or hums through the speakers, flip the ground lift switch. Buzz gone? Leave it there. Buzz worse? Flip it back. It only fixes buzz — if there is no sound at all, that is a different problem." },
   { word: "Feedback", img: "feedback", def: "That awful squeal when a mic hears itself through a speaker, over and over." },
   { word: "Decibel (dB)", img: "db", def: "The unit we measure loudness in. The numbers next to the faders are decibels." },
   { word: "Reverb", img: "fx", def: "An effect that makes a sound like it's in a big room. A little makes singing sound pretty." },
@@ -268,14 +269,15 @@ const BOARD_WORDS = [
 const LESSONS = [
   {
     title: "Vocab", sub: "Words every sound person knows",
-    intro: "The words you'll hear on the sound team. One word at a time — look at the picture, read what it means. There are 8 words.",
+    intro: "The words you'll hear on the sound team. One word at a time — look at the picture, read what it means.",
     words: VOCAB,
     quiz: [
       { q: "Which one is the XLR cable?", pics: ["quarter", "xlr", "di"], a: 1, answer: "The XLR cable — three pins, clicks in and locks" },
       { q: "Which one is the DI box?", pics: ["di", "quarter", "xlr"], a: 0, answer: "The DI box" },
       { q: "Which switch is the ground lift?", pics: ["gndlift", "di", "quarter"], a: 0, answer: "The GND-LIFT switch on the DI box" },
       { q: "Which picture shows feedback?", pics: ["fx", "delay", "feedback"], a: 2, answer: "Feedback — the mic hearing itself through the speaker" },
-      { q: "Which one is the quarter-inch plug?", pics: ["xlr", "quarter", "di"], a: 1, answer: "The quarter-inch plug — guitar and keyboard cables" }
+      { q: "Which one is the quarter-inch plug?", pics: ["xlr", "quarter", "di"], a: 1, answer: "The quarter-inch plug — guitar and keyboard cables" },
+      { q: "The guitar is buzzing through the speakers. When do you flip the ground lift?", opts: ["Right away — it is made for buzz. If the buzz gets worse, flip it back", "Only at the end of the service", "Never — buzz means the DI box is broken"], a: 0 }
     ]
   },
   {
@@ -433,11 +435,11 @@ function lessonSteps(l) {
     (l.before || []).forEach(s => steps.push(s));
     l.words.forEach(v => steps.push({ img: v.img, head: v.word, text: v.def, tall: ["channel","di","feedback","db","fx","delay","dca","comp"].includes(v.img) }));
     (l.after || []).forEach(s => steps.push(s));
-    steps.push({ head: "Quiz time!", text: "Let's see what stuck. 5 questions — get 4 right to pass." });
+    steps.push({ head: "Quiz time!", text: "Let's see what stuck. " + l.quiz.length + " questions — get " + Math.ceil(l.quiz.length * 0.8) + " right to pass." });
     return steps;
   }
   const steps = l.steps.slice();
-  steps.push({ head: "Quiz time!", text: "5 questions — get 4 right (80%) to pass and unlock the next lesson. Retakes are free!" });
+  steps.push({ head: "Quiz time!", text: l.quiz.length + " questions — get " + Math.ceil(l.quiz.length * 0.8) + " right (80%) to pass and unlock the next lesson. Retakes are free!" });
   return steps;
 }
 function startLesson(i) {
@@ -515,7 +517,7 @@ function finishQuiz() {
     $("doneBtn").onclick = () => { if (allDone) openCert(); else renderPath(); };
   } else {
     $("playerBody").innerHTML = '<div class="end-screen"><h2>So close!</h2>' +
-      '<p>You got <strong>' + P.score + " of " + total + "</strong> right — you need 4 to pass. Have another go!</p>" +
+      '<p>You got <strong>' + P.score + " of " + total + "</strong> right — you need " + Math.ceil(total * 0.8) + " to pass. Have another go!</p>" +
       '<div style="display:flex; flex-direction:column; gap:12px;">' +
       '<button class="btn" id="retryBtn">Retake the Quiz</button>' +
       '<button class="btn blue" id="reviewBtn">Review the Lesson</button>' +
