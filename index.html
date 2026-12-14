@@ -508,16 +508,17 @@ function renderPlayer() {
         '<div class="order-pool">' +
         pool.map(k => '<button class="pic-opt" data-key="' + k + '"' + (P.checked ? " disabled" : "") + '><img src="' + IMG[k] + '" alt=""></button>').join("") +
         "</div></div>";
-      body.querySelectorAll(".order-pool .pic-opt").forEach(b => b.onclick = () => { P.orderPicked.push(b.dataset.key); renderPlayer(); });
+      body.querySelectorAll(".order-pool .pic-opt").forEach(b => b.onclick = () => {
+        P.orderPicked.push(b.dataset.key);
+        if (P.orderPicked.length === item.order.length) {
+          P.answers[P.qi] = P.orderPicked.every((k, i) => k === item.order[i]) ? item.a : 0;
+          P.checkedArr[P.qi] = true;
+        }
+        renderPlayer();
+      });
       body.querySelectorAll(".order-slot.filled").forEach(b => b.onclick = () => { P.orderPicked.splice(parseInt(b.dataset.slot), 1); renderPlayer(); });
       if (!P.checked) {
-        const full = picked.length === item.order.length;
-        bar('<button class="btn" id="checkBtn"' + (full ? "" : " disabled") + ">Check</button>");
-        if (full) $("checkBtn").onclick = () => {
-          P.answers[P.qi] = picked.every((k, i) => k === item.order[i]) ? item.a : 0;
-          P.checkedArr[P.qi] = true;
-          renderPlayer();
-        };
+        bar(null);
       } else {
         const good = P.answers[P.qi] === item.a;
         bar('<div class="feedback-msg">' + (good ? "Correct!" : "Not quite") + "</div>" +
@@ -541,13 +542,9 @@ function renderPlayer() {
         const inner = item.pics ? '<img src="' + IMG[o] + '" alt="">' : '<span class="letter">' + "ABC"[oi] + "</span><span>" + o + "</span>";
         return '<button class="' + cls + '" data-oi="' + oi + '"' + (P.checked ? " disabled" : "") + ">" + inner + "</button>";
       }).join("") + "</div></div>";
-    body.querySelectorAll(".opt, .pic-opt").forEach(b => b.onclick = () => { P.answers[P.qi] = parseInt(b.dataset.oi); renderPlayer(); });
+    body.querySelectorAll(".opt, .pic-opt").forEach(b => b.onclick = () => { P.answers[P.qi] = parseInt(b.dataset.oi); P.checkedArr[P.qi] = true; renderPlayer(); });
     if (!P.checked) {
-      bar('<button class="btn" id="checkBtn"' + (P.picked === null ? " disabled" : "") + ">Check</button>");
-      if (P.picked !== null) $("checkBtn").onclick = () => {
-        P.checkedArr[P.qi] = true;
-        renderPlayer();
-      };
+      bar(null);
     } else {
       const good = P.picked === item.a;
       const last = P.qi === quiz.length - 1;
