@@ -196,6 +196,7 @@
     <div class="path" id="pathNodes"></div>
     <div id="certBanner"></div>
     <div class="path-footer">
+      <button class="link-btn" id="pathBackBtn">← Back</button>
       <button class="link-btn" id="resetBtn">Start over</button>
     </div>
   </section>
@@ -203,6 +204,7 @@
   <!-- PLAYER -->
   <section id="screenPlayer" class="hidden">
     <div class="player-top">
+      <button class="x-btn" id="backBtn">←</button>
       <button class="x-btn" id="exitBtn">✕</button>
       <div class="track"><div class="track-fill" id="trackFill"></div></div>
     </div>
@@ -445,13 +447,20 @@ function lessonSteps(l) {
 }
 function startLesson(i) {
   const l = LESSONS[i];
-  P = { lesson: i, steps: lessonSteps(l), si: 0, mode: "steps", qi: 0, score: 0, picked: null, checked: false };
+  P = { lesson: i, steps: lessonSteps(l), si: 0, mode: "steps", qi: 0, score: 0, picked: null, checked: false, answers: [], checkedArr: [] };
   renderPlayer();
 }
 function totalItems() { return P.steps.length + LESSONS[P.lesson].quiz.length; }
 function doneItems() { return P.mode === "steps" ? P.si : P.steps.length + P.qi; }
 function renderPlayer() {
   show("screenPlayer");
+  const bb = $("backBtn");
+  bb.style.visibility = (P.mode === "steps" && P.si === 0) ? "hidden" : "visible";
+  bb.onclick = () => {
+    if (P.mode === "steps") { if (P.si > 0) { P.si--; renderPlayer(); } }
+    else if (P.qi > 0) { P.qi--; renderPlayer(); }
+    else { P.mode = "steps"; P.si = P.steps.length - 1; renderPlayer(); }
+  };
   $("trackFill").style.width = (doneItems() / totalItems() * 100) + "%";
   const body = $("playerBody");
   if (P.mode === "steps") {
@@ -464,11 +473,13 @@ function renderPlayer() {
     bar('<button class="btn" id="contBtn">' + (P.si === P.steps.length - 1 ? "Start the Quiz" : "Continue") + "</button>");
     $("contBtn").onclick = () => {
       if (P.si < P.steps.length - 1) { P.si++; renderPlayer(); }
-      else { P.mode = "quiz"; P.qi = 0; P.score = 0; P.picked = null; P.checked = false; renderPlayer(); }
+      else { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(LESSONS[P.lesson].quiz.length).fill(null); P.checkedArr = new Array(LESSONS[P.lesson].quiz.length).fill(false); renderPlayer(); }
     };
   } else if (P.mode === "quiz") {
     const quiz = LESSONS[P.lesson].quiz;
     const item = quiz[P.qi];
+    P.picked = P.answers[P.qi];
+    P.checked = P.checkedArr[P.qi];
     const choices = item.pics || item.opts;
     body.innerHTML = '<div class="step-area" style="text-align:left;">' +
       (item.img ? '<img class="step-img tall" src="' + IMG[item.img] + '" alt="">' : "") +
@@ -482,12 +493,11 @@ function renderPlayer() {
         const inner = item.pics ? '<img src="' + IMG[o] + '" alt="">' : '<span class="letter">' + "ABC"[oi] + "</span><span>" + o + "</span>";
         return '<button class="' + cls + '" data-oi="' + oi + '"' + (P.checked ? " disabled" : "") + ">" + inner + "</button>";
       }).join("") + "</div></div>";
-    body.querySelectorAll(".opt, .pic-opt").forEach(b => b.onclick = () => { P.picked = parseInt(b.dataset.oi); renderPlayer(); });
+    body.querySelectorAll(".opt, .pic-opt").forEach(b => b.onclick = () => { P.answers[P.qi] = parseInt(b.dataset.oi); renderPlayer(); });
     if (!P.checked) {
       bar('<button class="btn" id="checkBtn"' + (P.picked === null ? " disabled" : "") + ">Check</button>");
       if (P.picked !== null) $("checkBtn").onclick = () => {
-        P.checked = true;
-        if (P.picked === item.a) P.score++;
+        P.checkedArr[P.qi] = true;
         renderPlayer();
       };
     } else {
@@ -498,7 +508,7 @@ function renderPlayer() {
           '<button class="btn ' + (good ? "" : "red") + '" id="nextQBtn">' + (last ? "See My Score" : "Continue") + "</button>",
           good ? "good" : "bad");
       $("nextQBtn").onclick = () => {
-        if (!last) { P.qi++; P.picked = null; P.checked = false; renderPlayer(); }
+        if (!last) { P.qi++; renderPlayer(); }
         else finishQuiz();
       };
     }
@@ -506,6 +516,7 @@ function renderPlayer() {
 }
 function finishQuiz() {
   const total = LESSONS[P.lesson].quiz.length;
+  P.score = LESSONS[P.lesson].quiz.reduce((n, q, i) => n + (P.answers[i] === q.a ? 1 : 0), 0);
   const passed = P.score / total >= 0.8;
   bar(null);
   if (passed) {
@@ -524,7 +535,7 @@ function finishQuiz() {
       '<button class="btn" id="retryBtn">Retake the Quiz</button>' +
       '<button class="btn blue" id="reviewBtn">Review the Lesson</button>' +
       '<button class="btn ghost" id="quitBtn">Back to Lessons</button></div></div>';
-    $("retryBtn").onclick = () => { P.mode = "quiz"; P.qi = 0; P.score = 0; P.picked = null; P.checked = false; renderPlayer(); };
+    $("retryBtn").onclick = () => { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(total).fill(null); P.checkedArr = new Array(total).fill(false); renderPlayer(); };
     $("reviewBtn").onclick = () => { P.mode = "steps"; P.si = 0; renderPlayer(); };
     $("quitBtn").onclick = renderPath;
   }
@@ -552,6 +563,7 @@ $("resetBtn").onclick = () => {
   }
 };
 $("exitBtn").onclick = renderPath;
+$("pathBackBtn").onclick = () => { bar(null); show("screenStart"); };
 $("certBackBtn").onclick = renderPath;
 
 if (getName()) renderPath();
