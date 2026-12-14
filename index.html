@@ -277,7 +277,7 @@ const LESSONS = [
       { q: "Which switch is the ground lift?", pics: ["gndlift", "di", "quarter"], a: 0, answer: "The GND-LIFT switch on the DI box" },
       { q: "Which picture shows feedback?", pics: ["fx", "delay", "feedback"], a: 2, answer: "Feedback — the mic hearing itself through the speaker" },
       { q: "Which one is the quarter-inch plug?", pics: ["xlr", "quarter", "di"], a: 1, answer: "The quarter-inch plug — guitar and keyboard cables" },
-      { q: "The guitar is buzzing through the speakers. When do you flip the ground lift?", opts: ["Right away — it is made for buzz. If the buzz gets worse, flip it back", "Only at the end of the service", "Never — buzz means the DI box is broken"], a: 0 }
+      { q: "When do you flip the ground lift?", img: "di", opts: ["When the instrument is too loud", "When the instrument is buzzing", "When the instrument isn't making any noise"], a: 1 }
     ]
   },
   {
@@ -470,6 +470,7 @@ function renderPlayer() {
     const item = quiz[P.qi];
     const choices = item.pics || item.opts;
     body.innerHTML = '<div class="step-area" style="text-align:left;">' +
+      (item.img ? '<img class="step-img tall" src="' + IMG[item.img] + '" alt="">' : "") +
       '<div class="q-title">' + item.q + '</div><div class="' + (item.pics ? "pic-opts" : "opts") + '">' +
       choices.map((o, oi) => {
         let cls = item.pics ? "pic-opt" : "opt";
