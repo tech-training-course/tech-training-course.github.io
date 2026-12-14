@@ -135,6 +135,20 @@
   .pic-opt.correct { border-color: #16a34a; }
   .pic-opt.wrong { border-color: #dc2626; }
   .pic-opt:disabled { cursor: default; }
+  .order-slots { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+  .order-slot {
+    aspect-ratio: 1 / 1; border-radius: 14px; border: 2px dashed #39424f;
+    background: #12151b; display: flex; align-items: center; justify-content: center;
+    color: #59616d; font-size: 13px; font-weight: 700; padding: 0; overflow: hidden; cursor: pointer;
+  }
+  .order-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .order-slot.filled { border-style: solid; border-color: #2563eb; }
+  .order-slot.correct { border-color: #16a34a; }
+  .order-slot.wrong { border-color: #dc2626; }
+  .order-labels { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .order-labels span { text-align: center; font-size: 12px; font-weight: 700; color: #8b93a1; letter-spacing: .4px; }
+  .order-pool { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+  .order-pool .pic-opt img { aspect-ratio: 1 / 1; }
   .opt:disabled { cursor: default; }
   .opt:disabled:hover { border-color: #262b35; }
   .opt.correct:disabled:hover { border-color: #16a34a; }
@@ -284,21 +298,17 @@ const LESSONS = [
     ]
   },
   {
-    title: "How Sound Works", sub: "The trip: mic → mixer → speakers",
+    title: "Signal Flow", sub: "Start to finish: mic → speakers",
     steps: [
-      { head: "Sound takes a trip", text: "Every sound in church takes the same trip to get to your ears. Learn the trip, and you can fix almost anything." },
-      { img: "mic", head: "Stop 1: The microphone", text: "A microphone picks up the sound — a voice, a guitar, anything." },
-      { img: "xlr", head: "Stop 2: The cable", text: "A cable carries the sound from the mic to the mixer. No cable, no sound!" },
-      { img: "mixer", head: "Stop 3: The mixer", text: "The mixer is where you balance all the sounds and make them sound good together." },
-      { img: "speaker", head: "Stop 4: The speakers", text: "The speakers play the finished sound out loud for the whole room." },
-      { head: "One broken stop = no sound", text: "If the sound stops, check each stop on the trip, in order. The broken one is your problem." }
+      { head: "Signal flow", text: "Every sound in church flows the same way to get to your ears, from start to finish. Learn the flow, and you can fix almost anything." },
+      { img: "mic", head: "Start: The microphone", text: "A microphone picks up the sound — a voice, a guitar, anything." },
+      { img: "xlr", head: "The cable", text: "A cable carries the sound from the mic to the mixer. No cable, no sound!" },
+      { img: "mixer", head: "The mixer", text: "The mixer is where you balance all the sounds and make them sound good together." },
+      { img: "speaker", head: "Finish: The speakers", text: "The speakers play the finished sound out loud for the whole room." },
+      { head: "One broken link = no sound", text: "If the sound stops, check the flow from start to finish, in order. The broken link is your problem." }
     ],
     quiz: [
-      { q: "What is the correct order of the trip sound takes?", opts: ["Speakers → mixer → microphone", "Microphone → mixer → speakers", "Mixer → microphone → speakers"], a: 1 },
-      { q: "What carries the sound from the mic to the mixer?", opts: ["A cable", "The monitor", "The fader"], a: 0 },
-      { q: "Where do you balance all the sounds together?", opts: ["In the speaker", "In the cable", "At the mixer"], a: 2 },
-      { q: "The sound stopped. What's the smart way to find the problem?", opts: ["Turn everything up", "Check each stop on the trip, in order", "Wait for next week"], a: 1 },
-      { q: "What plays the sound out to the whole room?", opts: ["The speakers", "The microphone", "The gain knob"], a: 0 }
+      { q: "Line up the signal flow, start to finish. Tap the pictures in order.", order: ["mic", "xlr", "mixer", "speaker"], shuffle: ["mixer", "mic", "speaker", "xlr"], a: 1, answer: "Microphone → Cable → Mixer → Speakers" }
     ]
   },
   {
@@ -350,7 +360,7 @@ const LESSONS = [
       { q: "A mic has no sound at all. What's the FIRST thing to check?", opts: ["Buy a new mic", "Is it plugged in, muted, and is the fader up?", "Rewrite the setlist"], a: 1 },
       { q: "A wireless mic keeps cutting out. Likely cause?", opts: ["The battery is dying", "The EQ is flat", "The room is too big"], a: 0 },
       { q: "Something breaks mid-service. The pro move is to…", opts: ["Panic", "Blame the drummer", "Stay calm and check the simple things in order"], a: 2 },
-      { q: "The whole system has no sound. Which idea helps most?", opts: ["EQ basics", "The trip: mic → cable → mixer → speakers, checked in order", "Cupping the mic"], a: 1 },
+      { q: "The whole system has no sound. Which idea helps most?", opts: ["EQ basics", "The signal flow: mic → cable → mixer → speakers, checked in order", "Cupping the mic"], a: 1 },
       { q: "You fixed it — it was just an unplugged cable. How should you feel?", opts: ["Embarrassed — that never happens to pros", "Normal — it happens to everyone, and you found it", "Like quitting the team"], a: 1 }
     ]
   }
@@ -442,12 +452,12 @@ function lessonSteps(l) {
     return steps;
   }
   const steps = l.steps.slice();
-  steps.push({ head: "Quiz time!", text: l.quiz.length + " questions — get " + Math.ceil(l.quiz.length * 0.8) + " right (80%) to pass and unlock the next lesson. Retakes are free!" });
+  steps.push({ head: "Quiz time!", text: l.quiz.length === 1 ? "One activity — line it up right to pass and unlock the next lesson. Retakes are free!" : l.quiz.length + " questions — get " + Math.ceil(l.quiz.length * 0.8) + " right (80%) to pass and unlock the next lesson. Retakes are free!" });
   return steps;
 }
 function startLesson(i) {
   const l = LESSONS[i];
-  P = { lesson: i, steps: lessonSteps(l), si: 0, mode: "steps", qi: 0, score: 0, picked: null, checked: false, answers: [], checkedArr: [] };
+  P = { lesson: i, steps: lessonSteps(l), si: 0, mode: "steps", qi: 0, score: 0, picked: null, checked: false, answers: [], checkedArr: [], orderPicked: [] };
   renderPlayer();
 }
 function totalItems() { return P.steps.length + LESSONS[P.lesson].quiz.length; }
@@ -473,13 +483,51 @@ function renderPlayer() {
     bar('<button class="btn" id="contBtn">' + (P.si === P.steps.length - 1 ? "Start the Quiz" : "Continue") + "</button>");
     $("contBtn").onclick = () => {
       if (P.si < P.steps.length - 1) { P.si++; renderPlayer(); }
-      else { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(LESSONS[P.lesson].quiz.length).fill(null); P.checkedArr = new Array(LESSONS[P.lesson].quiz.length).fill(false); renderPlayer(); }
+      else { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(LESSONS[P.lesson].quiz.length).fill(null); P.checkedArr = new Array(LESSONS[P.lesson].quiz.length).fill(false); P.orderPicked = []; renderPlayer(); }
     };
   } else if (P.mode === "quiz") {
     const quiz = LESSONS[P.lesson].quiz;
     const item = quiz[P.qi];
     P.picked = P.answers[P.qi];
     P.checked = P.checkedArr[P.qi];
+    if (item.order) {
+      const picked = P.orderPicked;
+      const pool = item.shuffle.filter(k => !picked.includes(k));
+      let slots = "";
+      for (let i = 0; i < item.order.length; i++) {
+        const k = picked[i];
+        let cls = "order-slot" + (k ? " filled" : "");
+        if (P.checked && k) cls += (k === item.order[i] ? " correct" : " wrong");
+        slots += '<button class="' + cls + '" data-slot="' + i + '"' + (P.checked || !k ? " disabled" : "") + ">" +
+          (k ? '<img src="' + IMG[k] + '" alt="">' : (i + 1)) + "</button>";
+      }
+      body.innerHTML = '<div class="step-area" style="text-align:left;">' +
+        '<div class="q-title">' + item.q + '</div>' +
+        '<div class="order-slots">' + slots + "</div>" +
+        '<div class="order-labels"><span>START</span><span></span><span></span><span>FINISH</span></div>' +
+        '<div class="order-pool">' +
+        pool.map(k => '<button class="pic-opt" data-key="' + k + '"' + (P.checked ? " disabled" : "") + '><img src="' + IMG[k] + '" alt=""></button>').join("") +
+        "</div></div>";
+      body.querySelectorAll(".order-pool .pic-opt").forEach(b => b.onclick = () => { P.orderPicked.push(b.dataset.key); renderPlayer(); });
+      body.querySelectorAll(".order-slot.filled").forEach(b => b.onclick = () => { P.orderPicked.splice(parseInt(b.dataset.slot), 1); renderPlayer(); });
+      if (!P.checked) {
+        const full = picked.length === item.order.length;
+        bar('<button class="btn" id="checkBtn"' + (full ? "" : " disabled") + ">Check</button>");
+        if (full) $("checkBtn").onclick = () => {
+          P.answers[P.qi] = picked.every((k, i) => k === item.order[i]) ? item.a : 0;
+          P.checkedArr[P.qi] = true;
+          renderPlayer();
+        };
+      } else {
+        const good = P.answers[P.qi] === item.a;
+        bar('<div class="feedback-msg">' + (good ? "Correct!" : "Not quite") + "</div>" +
+            (good ? "" : '<div class="feedback-sub">Correct order: ' + item.answer + "</div>") +
+            '<button class="btn ' + (good ? "" : "red") + '" id="nextQBtn">See My Score</button>',
+            good ? "good" : "bad");
+        $("nextQBtn").onclick = finishQuiz;
+      }
+      return;
+    }
     const choices = item.pics || item.opts;
     body.innerHTML = '<div class="step-area" style="text-align:left;">' +
       (item.img ? '<img class="step-img tall" src="' + IMG[item.img] + '" alt="">' : "") +
@@ -535,7 +583,7 @@ function finishQuiz() {
       '<button class="btn" id="retryBtn">Retake the Quiz</button>' +
       '<button class="btn blue" id="reviewBtn">Review the Lesson</button>' +
       '<button class="btn ghost" id="quitBtn">Back to Lessons</button></div></div>';
-    $("retryBtn").onclick = () => { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(total).fill(null); P.checkedArr = new Array(total).fill(false); renderPlayer(); };
+    $("retryBtn").onclick = () => { P.mode = "quiz"; P.qi = 0; P.score = 0; P.answers = new Array(total).fill(null); P.checkedArr = new Array(total).fill(false); P.orderPicked = []; renderPlayer(); };
     $("reviewBtn").onclick = () => { P.mode = "steps"; P.si = 0; renderPlayer(); };
     $("quitBtn").onclick = renderPath;
   }
