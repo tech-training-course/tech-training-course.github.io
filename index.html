@@ -124,6 +124,17 @@
   .opt.correct .letter { border-color: #16a34a; color: #4ade80; }
   .opt.wrong { border-color: #dc2626; background: rgba(220,38,38,.12); color: #fee2e2; }
   .opt.wrong .letter { border-color: #dc2626; color: #f87171; }
+  .pic-opts { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .pic-opt {
+    padding: 0; overflow: hidden; border-radius: 14px; cursor: pointer;
+    background: #171a20; border: 2.5px solid #262b35; transition: border-color .12s;
+  }
+  .pic-opt img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+  .pic-opt:hover { border-color: #39424f; }
+  .pic-opt.picked { border-color: #2563eb; }
+  .pic-opt.correct { border-color: #16a34a; }
+  .pic-opt.wrong { border-color: #dc2626; }
+  .pic-opt:disabled { cursor: default; }
   .opt:disabled { cursor: default; }
   .opt:disabled:hover { border-color: #262b35; }
   .opt.correct:disabled:hover { border-color: #16a34a; }
@@ -260,11 +271,11 @@ const LESSONS = [
     intro: "The words you'll hear on the sound team. One word at a time — look at the picture, read what it means. There are 8 words.",
     words: VOCAB,
     quiz: [
-      { q: "An XLR cable…", opts: ["Only works with guitars", "Has three pins, locks in, and carries sound between lots of gear", "Is wireless"], a: 1 },
-      { q: "On a DI box, where does the quarter-inch cable plug in?", opts: ["The IN side — then an XLR cable goes out to the mixer", "The XLR output", "Quarter-inch cables never plug into a DI box"], a: 0 },
-      { q: "You hear a buzz coming from the guitar. What can help?", opts: ["Turning the fader all the way up", "Flipping the ground lift switch on the DI box", "Unplugging the mixer"], a: 1 },
-      { q: "Reverb makes a voice sound like…", opts: ["A robot", "It's in a big, echoey room", "It's under water"], a: 1 },
-      { q: "What does delay do to a sound?", opts: ["Repeats it a moment later, like an echo", "Makes it deeper", "Turns it off"], a: 0 }
+      { q: "Which one is the XLR cable?", pics: ["quarter", "xlr", "di"], a: 1, answer: "The XLR cable — three pins, clicks in and locks" },
+      { q: "Which one is the DI box?", pics: ["di", "quarter", "xlr"], a: 0, answer: "The DI box" },
+      { q: "Which switch is the ground lift?", pics: ["gndlift", "di", "quarter"], a: 0, answer: "The GND-LIFT switch on the DI box" },
+      { q: "Which picture shows feedback?", pics: ["fx", "delay", "feedback"], a: 2, answer: "Feedback — the mic hearing itself through the speaker" },
+      { q: "Which one is the quarter-inch plug?", pics: ["xlr", "quarter", "di"], a: 1, answer: "The quarter-inch plug — guitar and keyboard cables" }
     ]
   },
   {
@@ -296,11 +307,11 @@ const LESSONS = [
       { img: "mute", head: "The mute button", text: "These buttons turn a channel off instantly. Something squealing? Hit mute first, figure it out second." }
     ],
     quiz: [
-      { q: "One channel on the mixer is for…", opts: ["The whole band", "One mic or one instrument", "The lights"], a: 1 },
-      { q: "You need the pastor louder. What do you move?", opts: ["His channel's fader, up a little", "Every fader", "The main power switch"], a: 0 },
-      { q: "A mic starts squealing and you need it off NOW. What do you press?", opts: ["EQ", "Gain", "Mute"], a: 2 },
-      { q: "What do the master (main) faders control?", opts: ["One guitar", "The whole room's volume", "The monitors only"], a: 1 },
-      { q: "Why do mixers have tape with names under the channels?", opts: ["Decoration", "So you know what's plugged into each channel", "To hold the mixer together"], a: 1 }
+      { q: "Which one is a channel?", pics: ["fader", "channel", "mixer"], a: 1, answer: "One strip on the mixer — one mic or instrument per channel" },
+      { q: "Which knob is the gain?", pics: ["pan", "gain", "eq"], a: 1, answer: "The gain knob — first control the sound meets" },
+      { q: "Which one is the pan knob?", pics: ["gain", "eq", "pan"], a: 2, answer: "The PAN/BAL knob — moves sound left or right" },
+      { q: "Which faders are the DCAs?", pics: ["main", "dca", "fader"], a: 1, answer: "The DCA faders — one fader for a whole group" },
+      { q: "Which button is mute?", pics: ["phantom", "mute", "comp"], a: 1, answer: "The mute button — kills the channel instantly" }
     ]
   },
   {
@@ -455,17 +466,19 @@ function renderPlayer() {
   } else if (P.mode === "quiz") {
     const quiz = LESSONS[P.lesson].quiz;
     const item = quiz[P.qi];
+    const choices = item.pics || item.opts;
     body.innerHTML = '<div class="step-area" style="text-align:left;">' +
-      '<div class="q-title">' + item.q + '</div><div class="opts">' +
-      item.opts.map((o, oi) => {
-        let cls = "opt";
+      '<div class="q-title">' + item.q + '</div><div class="' + (item.pics ? "pic-opts" : "opts") + '">' +
+      choices.map((o, oi) => {
+        let cls = item.pics ? "pic-opt" : "opt";
         if (P.checked) {
           if (oi === item.a) cls += " correct";
           else if (P.picked === oi) cls += " wrong";
         } else if (P.picked === oi) cls += " picked";
-        return '<button class="' + cls + '" data-oi="' + oi + '"' + (P.checked ? " disabled" : "") + '><span class="letter">' + "ABC"[oi] + "</span><span>" + o + "</span></button>";
+        const inner = item.pics ? '<img src="' + IMG[o] + '" alt="">' : '<span class="letter">' + "ABC"[oi] + "</span><span>" + o + "</span>";
+        return '<button class="' + cls + '" data-oi="' + oi + '"' + (P.checked ? " disabled" : "") + ">" + inner + "</button>";
       }).join("") + "</div></div>";
-    body.querySelectorAll(".opt").forEach(b => b.onclick = () => { P.picked = parseInt(b.dataset.oi); renderPlayer(); });
+    body.querySelectorAll(".opt, .pic-opt").forEach(b => b.onclick = () => { P.picked = parseInt(b.dataset.oi); renderPlayer(); });
     if (!P.checked) {
       bar('<button class="btn" id="checkBtn"' + (P.picked === null ? " disabled" : "") + ">Check</button>");
       if (P.picked !== null) $("checkBtn").onclick = () => {
@@ -477,7 +490,7 @@ function renderPlayer() {
       const good = P.picked === item.a;
       const last = P.qi === quiz.length - 1;
       bar('<div class="feedback-msg">' + (good ? "Correct!" : "Not quite") + "</div>" +
-          (good ? "" : '<div class="feedback-sub">Correct answer: ' + item.opts[item.a] + "</div>") +
+          (good ? "" : '<div class="feedback-sub">Correct answer: ' + (item.pics ? item.answer : item.opts[item.a]) + "</div>") +
           '<button class="btn ' + (good ? "" : "red") + '" id="nextQBtn">' + (last ? "See My Score" : "Continue") + "</button>",
           good ? "good" : "bad");
       $("nextQBtn").onclick = () => {
